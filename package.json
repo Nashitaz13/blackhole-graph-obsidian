@@ -1,0 +1,18 @@
+{
+  "name": "blackhole",
+  "version": "0.1.0",
+  "description": "Explore notes by sector, preview linked notes, and see what changed since your last visit.",
+  "main": "main.js",
+  "scripts": {
+    "build": "node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs",
+    "typecheck": "tsc --noEmit -skipLibCheck",
+    "test": "node --test galaxy.test.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "obsidian": "^1.7.2",
+    "typescript": "^5.6.0"
+  },
+  "license": "MIT"
+}
