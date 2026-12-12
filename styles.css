@@ -1,0 +1,1179 @@
+/* The enhancer owns only the graph content element and removes its class on detach. */
+.view-content.blackhole-graph {
+  --graph-text: #e8eef5;
+  --graph-line: rgba(117, 157, 204, 0.28);
+  --graph-node: #759dcc;
+  --graph-node-unresolved: #68717f;
+  --graph-node-focused: #e8b978;
+  --graph-node-tag: #6ab58b;
+  --graph-node-attachment: #e89b54;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #05070d;
+}
+
+.blackhole-graph .graph-view.color-fill { color: var(--graph-node); }
+.blackhole-graph .graph-view:is(.color-fill-focused, .color-fill-highlight, .color-line-highlight) { color: var(--graph-node-focused); }
+.blackhole-graph .graph-view.color-fill-unresolved { color: var(--graph-node-unresolved); }
+.blackhole-graph .graph-view.color-line { color: var(--graph-line); }
+.blackhole-graph .graph-view.color-text { color: var(--graph-text); }
+.blackhole-graph > canvas {
+  position: relative;
+  z-index: 2;
+  background: transparent !important;
+}
+
+.blackhole-graph .graph-controls {
+  z-index: 5;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.blackhole-graph .blackhole-native-hud[hidden],
+.blackhole-graph .blackhole-native-bg-image:is([hidden], .is-unavailable) { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .blackhole-graph .blackhole-native-backdrop .blackhole-native-lensing-halo { animation: none; }
+}
+
+/* Native Graph View Injected Backdrop */
+.blackhole-graph .blackhole-native-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at var(--blackhole-bg-pos-x, 68%) var(--blackhole-bg-pos-y, 62%),
+    rgba(16, 29, 48, 0.92) 0%,
+    #05070D 70%,
+    #030409 100%
+  );
+}
+
+.blackhole-graph .blackhole-native-bg-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  opacity: var(--blackhole-bg-opacity);
+  filter: var(--blackhole-bg-filter);
+  transform: scale(var(--blackhole-bg-scale));
+  object-position: var(--blackhole-bg-pos-x) var(--blackhole-bg-pos-y);
+}
+
+.blackhole-graph .blackhole-native-lensing-halo {
+  position: absolute;
+  left: var(--blackhole-bg-pos-x, 68%);
+  top: var(--blackhole-bg-pos-y, 62%);
+  width: 48vmin;
+  height: 48vmin;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    transparent 38%,
+    rgba(232, 185, 120, 0.08) 48%,
+    rgba(117, 157, 204, 0.04) 64%,
+    transparent 74%
+  );
+  animation: blackhole-lensing-pulse 18s ease-in-out infinite;
+}
+
+.blackhole-graph .blackhole-native-backdrop.is-reduced-motion .blackhole-native-lensing-halo {
+  animation: none;
+}
+
+@keyframes blackhole-lensing-pulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1.035);
+  }
+}
+
+.blackhole-graph .blackhole-native-starfield {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.blackhole-graph .blackhole-native-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(5, 7, 13, 0) 35%, rgba(5, 7, 13, 0.58) 100%);
+}
+
+/* Graph navigation */
+.blackhole-graph .blackhole-native-hud {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 244px;
+  max-width: 288px;
+  padding: 9px 11px;
+  border-radius: 2px;
+  background: rgba(6, 9, 16, 0.88);
+  border: 1px solid rgba(232, 238, 245, 0.14);
+  color: #E8EEF5;
+  font-family: var(--font-monospace, "JetBrains Mono", monospace);
+  pointer-events: auto;
+}
+
+.blackhole-graph .blackhole-hud-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.blackhole-graph .blackhole-hud-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.blackhole-graph .blackhole-hud-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #E8EEF5;
+}
+
+.blackhole-graph .blackhole-hud-sub {
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  color: #8B98AB;
+}
+
+.blackhole-graph .blackhole-hud-telemetry {
+  font-size: 10.5px;
+  color: #B6C5D8;
+  padding: 5px 0;
+  border-top: 1px solid rgba(232, 238, 245, 0.09);
+  border-bottom: 1px solid rgba(232, 238, 245, 0.09);
+  font-variant-numeric: tabular-nums;
+}
+
+.blackhole-graph .blackhole-hud-active {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.blackhole-graph .blackhole-hud-note-name {
+  color: #E8EEF5;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blackhole-graph .blackhole-hud-note-bl {
+  color: #E8B978;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.blackhole-graph .blackhole-hud-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.blackhole-graph .blackhole-hud-btn {
+  flex: 1;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 2px;
+  border: 1px solid rgba(232, 238, 245, 0.16);
+  background: rgba(13, 20, 34, 0.72);
+  color: #C7D4E5;
+  cursor: pointer;
+}
+
+.blackhole-graph .blackhole-hud-btn:hover {
+  border-color: rgba(232, 185, 120, 0.55);
+  background: rgba(232, 185, 120, 0.14);
+}
+
+.blackhole-graph .blackhole-hud-btn.is-primary {
+  border-color: rgba(232, 185, 120, 0.45);
+  color: #E8B978;
+}
+
+/* ==========================================================================
+   Dedicated Blackhole Galaxy Canvas View
+   ========================================================================== */
+.blackhole-galaxy-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: 0 !important;
+  background: #05070D;
+  --bh-panel: #101113;
+  --bh-text: #e5e6e8;
+  font-family: var(--font-interface, system-ui, sans-serif);
+}
+
+.theme-dark .blackhole-galaxy-container {
+  --bh-panel: var(--background-primary, #101113);
+  --bh-text: var(--text-normal, #e5e6e8);
+}
+
+.blackhole-galaxy-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.blackhole-galaxy-canvas:active {
+  cursor: grabbing;
+}
+
+.blackhole-galaxy-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.blackhole-galaxy-hud.is-hidden-hud {
+  display: none;
+}
+
+:where(.blackhole-galaxy-container) .ig-panel {
+  position: absolute;
+  pointer-events: auto;
+  background: rgba(6, 9, 16, 0.88);
+  border: 1px solid rgba(232, 238, 245, 0.14);
+  border-radius: 2px;
+  color: #E8EEF5;
+  font-family: var(--font-monospace, "JetBrains Mono", monospace);
+}
+
+:where(.blackhole-galaxy-container) .ig-controls {
+  top: 14px;
+  right: 14px;
+  padding: 7px 9px;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+:where(.blackhole-galaxy-container) .ig-search-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+:where(.blackhole-galaxy-container) .ig-search-input {
+  flex: 1 1 155px;
+  background: rgba(10, 15, 26, 0.85) !important;
+  border: 1px solid rgba(232, 238, 245, 0.14) !important;
+  color: #E8EEF5 !important;
+  border-radius: 2px !important;
+  padding: 4px 8px !important;
+  font-size: 11px !important;
+  font-family: var(--font-monospace, "JetBrains Mono", monospace) !important;
+}
+
+:where(.blackhole-galaxy-container) .ig-search-input:focus {
+  border-color: rgba(232, 185, 120, 0.65) !important;
+  outline: none;
+}
+
+:where(.blackhole-galaxy-container) .ig-btn-group {
+  display: flex;
+  gap: 4px;
+}
+
+:where(.blackhole-galaxy-container) .ig-btn {
+  font-size: 10.5px;
+  padding: 4px 8px;
+  border-radius: 2px;
+  border: 1px solid rgba(232, 238, 245, 0.14);
+  background: rgba(13, 20, 34, 0.72);
+  color: #C7D4E5;
+  cursor: pointer;
+}
+
+:where(.blackhole-galaxy-container) .ig-btn:hover {
+  border-color: rgba(232, 185, 120, 0.55);
+  color: #E8EEF5;
+}
+
+:where(.blackhole-galaxy-container) .ig-btn.is-active,
+:where(.blackhole-galaxy-container) .ig-btn.is-gold {
+  border-color: rgba(232, 185, 120, 0.55);
+  color: #E8B978;
+  background: rgba(232, 185, 120, 0.10);
+}
+
+:where(.blackhole-galaxy-container) .ig-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(232, 238, 245, 0.09);
+}
+
+:where(.blackhole-galaxy-container) .ig-controls.is-collapsed .ig-filter-pills {
+  display: none;
+}
+
+:where(.blackhole-galaxy-container) .ig-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  border: 1px solid rgba(232, 238, 245, 0.14);
+  background: rgba(13, 20, 34, 0.6);
+  color: #C7D4E5;
+  cursor: pointer;
+}
+
+:where(.blackhole-galaxy-container) .ig-pill.is-active {
+  border-color: rgba(232, 185, 120, 0.65);
+  background: rgba(232, 185, 120, 0.14);
+  color: #E8B978;
+}
+
+:where(.blackhole-galaxy-container) .ig-pill-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+:where(.blackhole-galaxy-container) .ig-stats {
+  left: 14px;
+  bottom: 14px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.blackhole-galaxy-container) .ig-telem-line {
+  color: #9FB0C7;
+}
+
+:where(.blackhole-galaxy-container) .ig-telem-zoom {
+  color: #E8B978;
+  font-weight: 600;
+}
+
+.blackhole-galaxy-container {
+  container-type: inline-size;
+}
+
+:where(.blackhole-galaxy-container) .ig-context {
+  margin: 4px 0 7px;
+  line-height: 1.3;
+  color: #bfcddd;
+  font-size: 11px;
+}
+
+:where(.blackhole-galaxy-container) .ig-back {
+  padding: 0;
+  height: auto;
+  color: #e8b978;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.blackhole-galaxy-container button.ig-result,
+.blackhole-galaxy-container button.ig-back {
+  font: inherit;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+:where(.blackhole-galaxy-container) .ig-btn:focus-visible,
+:where(.blackhole-galaxy-container) .ig-result:focus-visible,
+:where(.blackhole-galaxy-container) .ig-back:focus-visible,
+:where(.blackhole-galaxy-container) .ig-pill:focus-visible {
+  outline: 1px solid #e8b978;
+  outline-offset: 2px;
+}
+
+:where(.blackhole-galaxy-container) .ig-results {
+  max-height: min(42vh, 315px);
+  overflow: auto;
+  border-top: 1px solid rgba(232, 238, 245, 0.14);
+}
+
+:where(.blackhole-galaxy-container) .ig-results[hidden],
+:where(.blackhole-galaxy-container) .ig-inspector[hidden] {
+  display: none;
+}
+
+.blackhole-galaxy-container button.ig-result {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 30px;
+  color: #e8eef5;
+  text-align: left;
+  border-radius: 0;
+  padding: 6px;
+}
+
+.blackhole-galaxy-container button.ig-result:hover,
+.blackhole-galaxy-container button.ig-result:focus-visible {
+  background-color: #1b2432;
+}
+
+:where(.blackhole-galaxy-container) .ig-result-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(.blackhole-galaxy-container) .ig-result-sector,
+:where(.blackhole-galaxy-container) .ig-search-status {
+  font-size: 10px;
+  color: #b9c7da;
+  overflow-wrap: anywhere;
+}
+
+:where(.blackhole-galaxy-container) .ig-search-status {
+  padding: 6px;
+}
+
+/* Galaxy keeps the canvas clear between the navigation and the camera controls. */
+.blackhole-galaxy-canvas {
+  touch-action: none;
+}
+
+:where(.blackhole-galaxy-container) .ig-summary,
+:where(.blackhole-galaxy-container) .ig-camera {
+  display: none;
+}
+
+.blackhole-galaxy-container {
+  background: #020203;
+  color-scheme: dark;
+}
+
+.blackhole-galaxy-container .ig-panel,
+.blackhole-galaxy-container .ig-camera,
+.blackhole-galaxy-container .ig-summary {
+  font-family: var(--font-interface, system-ui, sans-serif);
+  color: var(--bh-text);
+  font-size: 13px;
+  border: 0;
+  background: transparent;
+}
+
+.blackhole-galaxy-container .ig-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  left: 20px;
+  top: 16px;
+}
+
+.blackhole-galaxy-container .ig-controls.is-collapsed .ig-btn:not(.ig-sector-toggle) {
+  display: none;
+}
+
+.blackhole-galaxy-container .ig-controls {
+  transition: opacity 120ms var(--ig-out) 135ms, visibility 0s 135ms;
+  padding: 0;
+  top: 16px;
+  right: 20px;
+  max-width: min(48%, 420px);
+  align-items: flex-end;
+}
+
+.blackhole-galaxy-container .ig-search-row {
+  justify-content: flex-end;
+}
+
+.blackhole-galaxy-container .ig-controls:not(.is-collapsed),
+.blackhole-galaxy-container .ig-results,
+.blackhole-galaxy-container .ig-inspector {
+  background: var(--bh-panel);
+  border-radius: 8px;
+  max-height: 45%;
+  overflow: auto;
+}
+
+.blackhole-galaxy-container .ig-results {
+  width: 100%;
+}
+
+.blackhole-galaxy-container .ig-inspector {
+  bottom: 70px;
+}
+
+.blackhole-galaxy-container input.ig-search-input {
+  background: var(--bh-panel) !important;
+  border-radius: 8px !important;
+  font: 13px var(--font-interface, system-ui, sans-serif) !important;
+  width: 160px;
+  min-width: 0;
+  height: 32px;
+}
+
+.blackhole-galaxy-container input.ig-search-input:focus {
+  border-color: #babdc2 !important;
+}
+
+.blackhole-galaxy-container .ig-panel button,
+.blackhole-galaxy-container .ig-camera button,
+.blackhole-galaxy-container .ig-summary button {
+  box-shadow: none;
+  border: 0;
+  cursor: pointer;
+  background: transparent;
+  color: #c4c6ca;
+  font: inherit;
+  border-radius: 6px;
+}
+
+.blackhole-galaxy-container .ig-panel button[aria-pressed="true"],
+.blackhole-galaxy-container .ig-panel button:hover,
+.blackhole-galaxy-container .ig-camera button:hover,
+.blackhole-galaxy-container .ig-summary button:hover {
+  color: #fff;
+  background: #ffffff16;
+}
+
+.blackhole-galaxy-container .ig-panel button:focus-visible,
+.blackhole-galaxy-container .ig-camera button:focus-visible,
+.blackhole-galaxy-container .ig-summary :focus-visible {
+  outline: 2px solid #ddd;
+  outline-offset: -2px;
+}
+
+.blackhole-galaxy-container .ig-telem-line,
+.blackhole-galaxy-container .ig-telem-zoom {
+  color: #abadb3;
+  background: transparent;
+}
+
+.blackhole-galaxy-container .ig-stats {
+  font-size: 12px;
+  bottom: 20px;
+  gap: 4px;
+}
+
+.blackhole-galaxy-container .ig-camera {
+  position: absolute;
+  display: flex;
+  padding: 3px;
+  pointer-events: auto;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 24px;
+  background: #111214ef;
+  border: 1px solid #ffffff14;
+}
+
+.blackhole-galaxy-container .ig-camera button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  --icon-size: 16px;
+}
+
+.blackhole-galaxy-container .ig-camera button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.blackhole-galaxy-container .ig-summary {
+  display: block;
+  position: absolute;
+  pointer-events: auto;
+  top: 78px;
+  left: 24px;
+  width: clamp(185px, 20%, 270px);
+  max-height: calc(100% - 158px);
+  overflow: auto;
+  transition: opacity 150ms var(--ig-out);
+}
+
+.blackhole-galaxy-container .ig-summary summary {
+  list-style: none;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  cursor: pointer;
+}
+
+:where(.blackhole-galaxy-container) .ig-since {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: #a6a8ae;
+}
+
+.blackhole-galaxy-container.ig-compact .ig-summary {
+  top: 56px;
+  left: 16px;
+  width: max-content;
+  max-width: min(285px, 80%);
+  padding: 6px 8px;
+  background: #08090bf5;
+  border-radius: 6px;
+}
+
+.blackhole-galaxy-container.ig-compact .ig-summary summary {
+  list-style: disclosure-closed inside;
+  font-size: 14px;
+}
+
+.blackhole-galaxy-container.ig-compact .ig-summary[open] summary {
+  list-style: disclosure-open inside;
+}
+
+.blackhole-galaxy-container:is(.ig-interacting, :has(.blackhole-galaxy-canvas:active)) .ig-summary:not(:focus-within) {
+  pointer-events: none;
+  opacity: 0.08;
+}
+
+.blackhole-galaxy-container:is(.ig-home-open, .ig-previewing) .ig-summary {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 150ms var(--ig-out), visibility 0s 150ms;
+}
+
+@container (max-width: 719px) {
+  .blackhole-galaxy-container .ig-context span { display: none; }
+
+  .blackhole-galaxy-container .ig-brand {
+    left: 8px;
+    right: auto;
+    top: 8px;
+  }
+
+  .blackhole-galaxy-container .ig-controls {
+    top: 8px;
+    left: auto;
+    right: 8px;
+    max-width: calc(100% - 162px);
+  }
+
+  .blackhole-galaxy-container .ig-controls:not(.is-collapsed) {
+    top: 48px;
+    max-width: calc(100% - 16px);
+    z-index: 2;
+  }
+
+  .blackhole-galaxy-container .ig-search-input {
+    flex: 1 1 72px;
+  }
+
+  .blackhole-galaxy-container .ig-stats {
+    display: none;
+  }
+
+  .blackhole-galaxy-container.ig-compact .ig-summary {
+    left: 8px;
+    top: 48px;
+  }
+}
+
+/* Galaxy navigation and note preview */
+.blackhole-galaxy-container.ig-previewing .ig-controls {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+
+:where(.blackhole-galaxy-container) .ig-home-btn, :where(.blackhole-galaxy-container) .ig-overlay, :where(.blackhole-galaxy-container) .ig-sector-tip,
+.blackhole-galaxy-container.ig-home-open :is(.ig-controls, .ig-camera, .ig-brand, .ig-stats) {
+  display: none;
+}
+
+.blackhole-galaxy-container button.ig-home-btn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  padding: 0 18px;
+  height: 32px;
+  background: #191a1cde;
+  border: 1px solid #ffffff1c;
+  color: #fafafa;
+  font-size: 13px;
+  border-radius: 18px;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.blackhole-galaxy-container .ig-sector-tip {
+  display: block;
+  font-family: var(--font-interface, system-ui, sans-serif);
+  position: absolute;
+  pointer-events: none;
+  max-width: calc(100% - 16px);
+  background: #18181bdf;
+  backdrop-filter: blur(10px);
+  border: 1px solid #ffffff24;
+  border-radius: 18px;
+  font-size: 12px;
+  color: #f3f3f4;
+  padding: 7px 13px;
+}
+
+.blackhole-galaxy-container .ig-inspector,
+.blackhole-galaxy-container .ig-dashboard {
+  font: 13px/1.5 var(--font-interface, system-ui, sans-serif);
+  background: var(--bh-panel);
+  color: var(--bh-text);
+  border: 1px solid #ffffff1c;
+  border-radius: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff30 transparent;
+  box-sizing: border-box;
+}
+
+.blackhole-galaxy-container .ig-inspector {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  right: 14px;
+  left: auto;
+  width: min(36%, 380px);
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  transition: transform 220ms var(--ig-out), opacity 200ms var(--ig-out), visibility 0s;
+}
+
+:where(.blackhole-galaxy-container) .ig-preview-body {
+  position: absolute;
+  inset: 0;
+  padding: 18px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff30 transparent;
+  transition: opacity 180ms var(--ig-out), transform 200ms var(--ig-out);
+}
+
+:where(.blackhole-galaxy-container) .ig-preview-body.ig-outgoing, :where(.blackhole-galaxy-container) .ig-inspector[hidden] .ig-preview-body {
+  opacity: 0;
+  transition: opacity 135ms var(--ig-out);
+}
+
+.blackhole-galaxy-container:not(.ig-still) .ig-preview-body:not(.ig-switch) > * {
+  transition: opacity 185ms var(--ig-out) var(--ig-delay), translate 185ms var(--ig-out) var(--ig-delay), scale 160ms var(--ig-out);
+}
+
+:where(.blackhole-galaxy-container) .ig-preview-body > .ig-panel-head { position: relative; z-index: 1; }
+
+@starting-style {
+  .blackhole-galaxy-container:not(.ig-still) .ig-preview-body:not(.ig-switch) > * { opacity: 0; translate: 0 5px; }
+  :where(.blackhole-galaxy-container) .ig-preview-body.ig-switch { opacity: 0; }
+  .blackhole-galaxy-container:not(.ig-still) .ig-preview-body.ig-switch { transform: translateX(9px); }
+}
+
+.blackhole-galaxy-container :is(.ig-dashboard, .ig-inspector) :is(h2, h3, p) {
+  color: inherit;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.blackhole-galaxy-container :is(.ig-dashboard, .ig-inspector) h2 {
+  font: 600 22px/1.25 var(--font-interface, system-ui, sans-serif);
+  letter-spacing: -0.025em;
+}
+
+.blackhole-galaxy-container :is(.ig-dashboard, .ig-inspector) h3 {
+  font: 600 14px/1.4 var(--font-interface, system-ui, sans-serif);
+}
+
+.blackhole-galaxy-container :is(.ig-inspector, .ig-dashboard) small, :where(.blackhole-galaxy-container) .ig-path, :where(.blackhole-galaxy-container) .ig-tags, :where(.blackhole-galaxy-container) .ig-axis, :where(.blackhole-galaxy-container) .ig-peak {
+  font-size: 12px;
+  color: #aaabb3;
+}
+
+:where(.blackhole-galaxy-container) .ig-panel-head, :where(.blackhole-galaxy-container) .ig-axis {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.blackhole-galaxy-container :is(.ig-panel, .ig-dashboard) button.ig-close {
+  margin-left: auto;
+  border: 0;
+  box-shadow: none;
+  background: #ffffff0b;
+  border-radius: 50%;
+  color: #dedee3;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  flex: none;
+  cursor: pointer;
+  --icon-size: 16px;
+}
+
+.blackhole-galaxy-container .ig-find {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.blackhole-galaxy-container .ig-find input[type="search"] {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 38px;
+  font: inherit;
+  padding: 0 12px;
+  color: #fff;
+  background: #ffffff08;
+  border: 1px solid #ffffff25;
+  border-radius: 8px;
+}
+
+.blackhole-galaxy-container .ig-find input::placeholder { color: #b3b3bd; }
+
+.blackhole-galaxy-container .ig-find .ig-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  width: 100%;
+  max-height: min(310px, 32vh);
+  background: #222226;
+  padding: 5px;
+  box-sizing: border-box;
+}
+
+.blackhole-galaxy-container .ig-find button.ig-result {
+  display: flex;
+  color: #eee;
+  min-height: 34px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.blackhole-galaxy-container .ig-inspector h2 { margin: 22px 0 8px; }
+:where(.blackhole-galaxy-container) .ig-path, :where(.blackhole-galaxy-container) .ig-tags { overflow-wrap: anywhere; margin: 5px 0; }
+:where(.blackhole-galaxy-container) .ig-tags { color: #d4d5db; }
+
+.blackhole-galaxy-container .ig-inspector button.ig-open-note {
+  margin: 14px 0;
+  background: #ebebed;
+  color: #171719;
+  font-weight: 600;
+  padding: 0 14px;
+  height: 32px;
+}
+
+.blackhole-galaxy-container .ig-inspector p.ig-excerpt {
+  line-height: 1.65;
+  color: #d2d2d8;
+}
+
+.blackhole-galaxy-container .ig-inspector h3 {
+  margin: 20px 0 6px;
+  padding-top: 14px;
+  border-top: 1px solid #ffffff16;
+}
+
+.blackhole-galaxy-container .ig-inspector button.ig-linked {
+  width: 100%;
+  display: block;
+  height: auto;
+  padding: 6px 4px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.blackhole-galaxy-container .ig-overlay {
+  display: grid;
+  place-items: center;
+  z-index: 6;
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background: #0005;
+  backdrop-filter: blur(4px);
+  padding: 56px 16px 18px;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.blackhole-galaxy-container.ig-home-open button.ig-home-btn { z-index: 7; }
+
+.blackhole-galaxy-container .ig-dashboard {
+  width: min(100%, 1000px);
+  max-height: 100%;
+  padding: clamp(14px, 1.6cqw, 20px);
+  font-variant-numeric: tabular-nums;
+  background: var(--bh-panel);
+  transition: transform 270ms var(--ig-out);
+}
+
+:where(.blackhole-galaxy-container) .ig-metrics, :where(.blackhole-galaxy-container) .ig-charts, :where(.blackhole-galaxy-container) .ig-activity {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+:where(.blackhole-galaxy-container) .ig-charts { grid-template-columns: 1.25fr 1fr 1fr; }
+:where(.blackhole-galaxy-container) .ig-activity { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.blackhole-galaxy-container .ig-dashboard section, :where(.blackhole-galaxy-container) .ig-metric {
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: #ffffff09;
+  border: 1px solid #ffffff0c;
+  min-width: 0;
+}
+
+:where(.blackhole-galaxy-container) .ig-metric { --tone: #f59654; color: #d6d6da; }
+:where(.blackhole-galaxy-container) .ig-metric:nth-child(2), :where(.blackhole-galaxy-container) .ig-charts section:nth-child(2) { --tone: #4ed8a4; }
+:where(.blackhole-galaxy-container) .ig-metric:nth-child(3), :where(.blackhole-galaxy-container) .ig-charts section:nth-child(3) { --tone: #69abff; }
+:where(.blackhole-galaxy-container) .ig-metric:nth-child(4), :where(.blackhole-galaxy-container) .ig-charts section:first-child { --tone: #b18aff; }
+
+:where(.blackhole-galaxy-container) .ig-metric strong {
+  display: block;
+  font-size: 28px;
+  line-height: 1.25;
+  font-weight: 550;
+  letter-spacing: -0.03em;
+  color: #fff;
+  margin: 4px 0 12px;
+}
+
+:where(.blackhole-galaxy-container) .ig-bars {
+  display: flex;
+  align-items: end;
+  height: 26px;
+  gap: 3px;
+  border-bottom: 1px solid #ffffff12;
+}
+
+:where(.blackhole-galaxy-container) .ig-bars span {
+  background: var(--tone);
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+}
+
+:where(.blackhole-galaxy-container) .ig-charts section:first-child { display: flex; flex-direction: column; }
+:where(.blackhole-galaxy-container) .ig-charts .ig-bars {
+  flex: 1;
+  min-height: 120px;
+  background: repeating-linear-gradient(to top, #ffffff0d 0 1px, transparent 1px 25%);
+}
+
+:where(.blackhole-galaxy-container) .ig-peak { margin: 18px 0 5px; }
+:where(.blackhole-galaxy-container) .ig-axis { justify-content: space-between; margin: 6px 0 0; }
+.blackhole-galaxy-container .ig-charts section:not(:first-child) { max-height: 314px; overflow: auto; scrollbar-width: thin; }
+.blackhole-galaxy-container .ig-dashboard section > small { display: block; margin: 3px 0 8px; }
+.blackhole-galaxy-container .ig-dashboard section p { margin: 16px 0; color: #bbbbc1; }
+
+.blackhole-galaxy-container .ig-dashboard :is(button.ig-rank, button.ig-activity-row) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  width: 100%;
+  height: auto;
+  padding: 4px 0;
+  font: inherit;
+  color: #e4e4eb;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  box-shadow: none;
+  border-radius: 4px;
+}
+
+.blackhole-galaxy-container .ig-dashboard :is(button.ig-rank, button.ig-activity-row) span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+:where(.blackhole-galaxy-container) .ig-rank b { color: #c8cad1; font-weight: 500; }
+:where(.blackhole-galaxy-container) .ig-rank div { grid-column: 1/-1; background: var(--tone); height: 3px; border-radius: 2px; }
+:where(.blackhole-galaxy-container) .ig-activity-row { border-bottom: 1px solid #ffffff12; }
+.blackhole-galaxy-container .ig-dashboard button:not(:disabled):hover,
+.blackhole-galaxy-container .ig-find button.ig-result:hover { background: #ffffff12; }
+.blackhole-galaxy-container :is(.ig-dashboard, .ig-inspector, .ig-find) :is(button, input):focus-visible,
+.blackhole-galaxy-container button.ig-home-btn:focus-visible { outline: 2px solid #d1d2d6; outline-offset: -2px; }
+
+@container (max-width: 850px) {
+  :where(.blackhole-galaxy-container) .ig-metrics, :where(.blackhole-galaxy-container) .ig-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :where(.blackhole-galaxy-container) .ig-charts section:first-child { grid-column: 1/-1; }
+  .blackhole-galaxy-container .ig-controls.is-collapsed .ig-search-input { display: none; }
+}
+
+@container (max-width: 719px) {
+  .blackhole-galaxy-container .ig-inspector {
+    inset: auto 8px 8px;
+    width: auto;
+    height: 46%;
+    max-height: 46%;
+  }
+  .blackhole-galaxy-container.ig-previewing .ig-camera { bottom: 48%; }
+  .blackhole-galaxy-container button.ig-home-btn { top: 8px; }
+}
+
+@container (max-width: 560px) {
+  :where(.blackhole-galaxy-container) .ig-charts, :where(.blackhole-galaxy-container) .ig-activity { grid-template-columns: minmax(0, 1fr); }
+  .blackhole-galaxy-container .ig-overlay { padding: 48px 6px 8px; }
+  .blackhole-galaxy-container .ig-dashboard section, :where(.blackhole-galaxy-container) .ig-metric { padding: 12px; }
+  .blackhole-galaxy-container .ig-dashboard .ig-panel-head small { display: none; }
+}
+
+/* The hidden state disables interaction immediately while the exit finishes. */
+.blackhole-galaxy-container {
+  --ig-out: cubic-bezier(.23, 1, .32, 1);
+}
+
+.blackhole-galaxy-container .ig-inspector { display: block !important; }
+.blackhole-galaxy-container .ig-overlay { transition: opacity 260ms var(--ig-out), visibility 0s; }
+.blackhole-galaxy-container .ig-sector-tip { transition: opacity 125ms var(--ig-out), visibility 0s; }
+
+.blackhole-galaxy-container .ig-inspector[hidden],
+.blackhole-galaxy-container .ig-overlay[hidden],
+.blackhole-galaxy-container .ig-sector-tip[hidden] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 200ms var(--ig-out), transform 200ms var(--ig-out), visibility 0s 200ms;
+}
+
+.blackhole-galaxy-container .ig-sector-tip[hidden] {
+  transition: opacity 140ms var(--ig-out), visibility 0s 140ms;
+}
+
+.blackhole-galaxy-container .ig-inspector[hidden] {
+  transform: translateX(28px);
+  transition: transform 220ms var(--ig-out), opacity 220ms var(--ig-out), visibility 0s 220ms;
+}
+.blackhole-galaxy-container .ig-overlay[hidden] .ig-dashboard {
+  transform: scale(.96);
+  transition: transform 200ms var(--ig-out);
+}
+
+@starting-style {
+  .blackhole-galaxy-container .ig-dashboard { transform: scale(.96); }
+}
+
+.blackhole-galaxy-container button:enabled:active { opacity: .74; }
+
+:where(.blackhole-galaxy-container) .ig-playback { position: relative; }
+:where(.blackhole-galaxy-container) .ig-playback span {
+  position: absolute;
+  inset: 10px;
+  background: currentColor;
+}
+
+:where(.blackhole-galaxy-container) .ig-pause-shape { clip-path: polygon(18% 10%, 42% 10%, 42% 90%, 18% 90%); }
+:where(.blackhole-galaxy-container) .ig-play-shape { clip-path: polygon(58% 10%, 82% 10%, 82% 90%, 58% 90%); }
+:where(.blackhole-galaxy-container) .ig-show-play .ig-pause-shape { clip-path: polygon(20% 6%, 88% 50%, 88% 50%, 20% 50%); }
+:where(.blackhole-galaxy-container) .ig-show-play .ig-play-shape { clip-path: polygon(20% 49%, 88% 49%, 88% 50%, 20% 94%); }
+
+.blackhole-galaxy-container.ig-still :is(button, .ig-inspector, .ig-dashboard) {
+  transition-property: opacity, visibility;
+  transform: none;
+  scale: none;
+}
+
+.blackhole-galaxy-container.ig-still button.ig-home-btn { transform: translateX(-50%); }
+.blackhole-galaxy-container.ig-still .ig-overlay[hidden] .ig-dashboard { transform: none; }
+
+.blackhole-galaxy-container.ig-still .ig-inspector,
+.blackhole-galaxy-container.ig-still .ig-preview-body {
+  filter: none;
+  transform: none;
+  transition: opacity 150ms linear, visibility 0s;
+}
+
+.blackhole-galaxy-container.ig-still .ig-inspector[hidden] {
+  transition: opacity 150ms linear, visibility 0s 150ms;
+}
+.blackhole-galaxy-container.ig-still .ig-inspector[hidden] .ig-preview-body:not(.ig-outgoing) { opacity: 1; }
+
+
+.blackhole-galaxy-container .ig-summary button.ig-core {
+  padding: 0;
+  margin-top: 6px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #e8c994;
+}
+
+:where(.blackhole-galaxy-container) .ig-status {
+  position: absolute;
+  bottom: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 80%;
+  padding: 12px;
+  background: var(--bh-panel);
+  color: var(--bh-text);
+  text-align: center;
+  font-size: var(--font-ui-small, 13px);
+  border-radius: var(--radius-m, 8px);
+}
+
+:where(.blackhole-galaxy-container) .ig-status button {
+  display: block;
+  margin: 8px auto 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:where(.blackhole-galaxy-container) .ig-activity > :only-child { grid-column: 1 / -1; }
+:where(.blackhole-galaxy-container) .ig-btn-group, :where(.blackhole-galaxy-container) .ig-search-row { flex-wrap: wrap; }
+:where(.blackhole-galaxy-container) .ig-pill, :where(.blackhole-galaxy-container) .ig-path, :where(.blackhole-galaxy-container) .ig-tags { overflow-wrap: anywhere; max-width: 100%; }
+.blackhole-galaxy-container .ig-preview-body h2 { overflow-wrap: anywhere; }
+.blackhole-galaxy-container .ig-search-input::placeholder { color: #acafb6; }
+.blackhole-galaxy-container.ig-home-open .ig-status, .blackhole-galaxy-container.ig-previewing .ig-status { display: none; }
