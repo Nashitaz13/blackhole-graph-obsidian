@@ -1,0 +1,10 @@
+{
+  "id": "blackhole",
+  "name": "Blackhole",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.7",
+  "description": "Explore notes by sector, preview linked notes, and see what changed since your last visit.",
+  "author": "Ngọc Thái",
+  "authorUrl": "https://github.com/Nashitaz13",
+  "isDesktopOnly": true
+}
